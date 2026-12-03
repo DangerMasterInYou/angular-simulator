@@ -44,21 +44,27 @@
         autocomplete="off"
         novalidate
       >
-        <inp-sel
-          [items]="locations"
-          [(value)]="selectedLocation"
-          placeholder="Локация"
-          [class.error-text]="isLocationInvalid"
-        ></inp-sel>
-
-        <div [class.error-text]="isDateInvalid">
+        <div [class.error-text]="isLocationInvalid" class="select-container">
           <div class="input-container">
-            <input
-              panelClass="custom-datepicker-overlay"
-              [matDatepicker]="hiddenPicker"
-              [formControl]="calendarControl"
-              class="matInputHidden"
+            <select
+              id="location-select"
+              [class.placeholder]="selectedLocation === null"
+              (change)="onLocationChange($event)"
+              (blur)="markLocationTouched()"
             >
+              <option value="" [selected]="selectedLocation === null" disabled>Локация</option>
+              @for (location of locations; track location) {
+                <option [value]="location" [selected]="selectedLocation === location">
+                  {{ location }}
+                </option>
+              }
+            </select>
+            <img src="/images/dropdown-icon.svg" class="dropdown-picker" alt="">
+          </div>
+          <label for="location-select">выберите локацию</label>
+        </div>
+        <div [class.error-text]="isDateInvalid" class="select-container">
+          <div class="input-container">
             <input
               id="date-input"
               [formControl]="searchForm.controls.date"
@@ -66,36 +72,39 @@
               [dropSpecialCharacters]="false"
               placeholder="Дата похода"
             >
-            <img
-              src="/images/calendar-icon.svg"
-              alt="Календарь"
-              (click)="openCalendar()"
-            >
-            <mat-datepicker #hiddenPicker panelClass="custom-datepicker-overlay"></mat-datepicker>
+            <img src="/images/calendar-icon.svg" class="dropdown-picker" alt="Календарь">
           </div>
           <label for="date-input">укажите дату</label>
         </div>
-
-        <inp-sel
-          [items]="participants"
-          [(value)]="selectedParticipants"
-          [multiple]="true"
-          placeholder="Участники"
+        <div
           [class.error-text]="isParticipantsInvalid"
-        ></inp-sel>
-
-        <pre style="position:fixed;bottom:0;left:0;z-index:9999;background:#222;color:#0f0;padding:8px;font-size:11px;">
-  searchForm.valid: {{ searchForm.valid }}
-  date value: [{{ searchForm.controls.date.value }}]
-  date errors: [{{ searchForm.controls.date.errors }}]
-  selectedLocation: [{{ selectedLocation }}]
-  participants count: {{ selectedParticipants?.length }}
-  participants: [{{ selectedParticipants }}]
-  isLocationInvalid: [{{ isLocationInvalid }}]
-  isDateInvalid: [{{ isDateInvalid }}]
-  isParticipantsInvalid: [{{ isParticipantsInvalid }}]
-</pre>
-
+          [class.open]="participantsOpen"
+          class="select-container"
+          #participantsField
+        >
+          <div class="input-container" (click)="toggleParticipants()">
+            <span
+              class="overlay-placeholder"
+              [class.placeholder]="selectedParticipants.length === 0"
+            >{{ selectedParticipants.length === 0 ? 'Участники' : participantsLabel }}</span>
+            <img src="/images/dropdown-icon.svg" class="dropdown-picker" alt="">
+          </div>
+          <select
+            id="participants-select"
+            multiple
+            [size]="participants.length"
+            class="dropdown-select"
+            (change)="onParticipantsChange($event)"
+            (blur)="onParticipantsBlur()"
+          >
+            @for (participant of participants; track participant) {
+              <option [value]="participant" [selected]="selectedParticipants.includes(participant)">
+                {{ participant }}
+              </option>
+            }
+          </select>
+          <label for="participants-select">выберите участников</label>
+        </div>
         <button type="submit" id="search-programm-btn" [disabled]="!isFormValid">
           Найти программу
         </button>

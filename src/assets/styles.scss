@@ -126,10 +126,13 @@ button {
 }
 
 .error-text,
-.error-text input {
+.error-text input,
+.error-text select,
+.error-text label {
   color: var(--primary-error-color);
-
-  &::placeholder {
-    color: var(--primary-error-color);
-  }
 }
+
+.error-text input::placeholder {
+  color: var(--primary-error-color);
+}
+

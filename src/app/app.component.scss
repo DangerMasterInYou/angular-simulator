@@ -88,14 +88,116 @@ main {
       margin-top: 41px;
       border-radius: 10px;
 
-      .matInputHidden {
-        width: 0;
+      .select-container {
+        position: relative;
+        display: inline-block;
+        align-self: flex-start;
+
+        .input-container {
+          position: relative;
+        }
+
+        select {
+          appearance: none;
+          width: 100%;
+          padding: 0;
+          border: none;
+          outline: none;
+          background-color: transparent;
+          font: inherit;
+          font-size: 14px;
+          text-align: left;
+          cursor: pointer;
+
+          &:focus, &:not(:focus) {
+            color: inherit;
+          }
+
+          option {
+            color: var(--primary-text-color);
+          }
+
+          option:checked {
+            color: var(--primary-bg-color);
+            background-color: var(--primary-btn-color);
+          }
+        }
+
+        .dropdown-picker {
+          cursor: pointer;
+          margin-left: auto;
+          width: 16px;
+          height: 16px;
+          flex-shrink: 0;
+        }
+
+        > label {
+          display: block;
+          margin: 8px 8px 0 8px;
+          font-size: 14px;
+        }
+
+        .overlay-placeholder {
+          position: absolute;
+          left: 14px;
+          top: 50%;
+          transform: translateY(-50%);
+          pointer-events: none;
+          font-size: 14px;
+        }
+
+        .dropdown-select {
+          display: none;
+          position: absolute;
+          top: 100%;
+          left: 0;
+          width: 270px;
+          z-index: 100;
+          margin: 4px 0 0;
+          padding: 4px;
+          box-sizing: border-box;
+          border: 1px solid var(--primary-border-color);
+          border-radius: 8px;
+          background: var(--primary-bg-color);
+          color: var(--primary-text-color);
+          box-shadow: 0 4px 12px rgba(var(--primary-text-rgb), 0.15);
+          font: inherit;
+          font-size: 14px;
+          cursor: pointer;
+
+          option {
+            padding: 6px 8px;
+            border-radius: 4px;
+
+            &:checked {
+              background: var(--primary-btn-color);
+              color: var(--secondary-text-color);
+            }
+          }
+        }
+
+        &.open .dropdown-select {
+          display: block;
+        }
       }
+
+      .select-container:not(.error-text) :where(.placeholder) {
+        color: var(--secondary-text-color);
+      }
+
+
+
 
       #search-programm-btn {
         width: 213px;
         background-color: var(--primary-btn-color);
+        cursor: default;
+
+        &:not([disabled]) {
+          cursor: pointer;
+        }
       }
+
     }
   }
 }
@@ -245,11 +347,3 @@ main {
   }
 }
 
-.custom-datepicker-overlay {
-  width: auto;
-  height: auto;
-}
-
-::ng-deep .custom-datepicker-overlay .mat-datepicker-content {
-  background-color: white !important;
-}
