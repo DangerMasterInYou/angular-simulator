@@ -1,6 +1,6 @@
 export interface IAdvantages {
   id: number;
-  img_url: string;
+  imageName: string;
   title: string;
   description: string;
 }

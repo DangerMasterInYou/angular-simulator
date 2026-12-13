@@ -66,12 +66,41 @@ main {
         cursor: pointer;
       }
 
-      #consult-btn {
-        padding: 12px 24px;
-        color: var(--primary-btn-color);
-        background-color: var(--secondary-text-color);
-        width: 158px;
-        height: 44px;
+      .header__inner-btns-wrapper{
+        display: flex;
+        flex-direction: column;
+        min-width: 200px;
+
+        #consult-btn {
+          padding: 12px 24px;
+          color: var(--primary-btn-color);
+          background-color: var(--secondary-text-color);
+          width: 158px;
+          height: 44px;
+        }
+
+        .clicker-date-wrapper {
+          position: relative;
+          display: inline-flex;
+          align-items: center;
+
+          .clicker-date__content {
+            position: absolute;
+            right: 228px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+
+            [class$="-container"] {
+              min-width: max-content;
+
+              button {
+                padding: 12px;
+              }
+            }
+          }
+        }
       }
     }
   }
@@ -185,9 +214,6 @@ main {
         color: var(--secondary-text-color);
       }
 
-
-
-
       #search-programm-btn {
         width: 213px;
         background-color: var(--primary-btn-color);
@@ -228,7 +254,6 @@ main {
       display: flex;
       align-items: center;
       justify-content: center;
-
 
       .play-btn {
         position: absolute;
@@ -345,5 +370,6 @@ main {
       @include right-diagonal-img()
     }
   }
+
 }
 

@@ -3,7 +3,7 @@
     <header>
       <div class="container header__inner-wrapper">
         <div class="logo">
-          <img src="/images/logo-icon.svg">
+          <img [src]="iconUrl('logo-icon')">
           <p>{{ companyName }}</p>
         </div>
         <nav class="nav">
@@ -28,7 +28,25 @@
             </li>
           </ul>
         </nav>
-        <button type="button" class="btn" id="consult-btn">Консультация</button>
+        <div class="header__inner-btns-wrapper">
+          <button type="button" class="btn" id="consult-btn">Консультация</button>
+          <div class="clicker-date-wrapper">
+            <div class="clicker-date__content">
+              @if (!_isClicker){
+                <div class="clicker-container">
+                  <button (click)="adjustClickerValue(true)" class="clicker__content">+</button>
+                  <span class="clicker__content">{{ clickerValue }}</span>
+                  <button (click)="adjustClickerValue(false)" class="clicker__content">-</button>
+                </div>
+              } @else {
+                <div class="date-container">
+                  <span class="date__content">{{ currentDateTime$ | async }}</span>
+                </div>
+              }
+            </div>
+            <button (click)="toggleClickerDateContent()" type="button" class="btn" id="clicker-date-btn">Показать {{ clickerDateBtnContent }}</button>
+          </div>
+        </div>
       </div>
     </header>
     <section id="search-programm" class="container">
@@ -59,7 +77,7 @@
                 </option>
               }
             </select>
-            <img src="/images/dropdown-icon.svg" class="dropdown-picker" alt="">
+            <img [src]="iconUrl('dropdown-icon')" class="dropdown-picker" alt="">
           </div>
           <label for="location-select">выберите локацию</label>
         </div>
@@ -72,7 +90,7 @@
               [dropSpecialCharacters]="false"
               placeholder="Дата похода"
             >
-            <img src="/images/calendar-icon.svg" class="dropdown-picker" alt="Календарь">
+            <img [src]="iconUrl('calendar-icon')" class="dropdown-picker" alt="Календарь">
           </div>
           <label for="date-input">укажите дату</label>
         </div>
@@ -87,7 +105,7 @@
               class="overlay-placeholder"
               [class.placeholder]="selectedParticipants.length === 0"
             >{{ selectedParticipants.length === 0 ? 'Участники' : participantsLabel }}</span>
-            <img src="/images/dropdown-icon.svg" class="dropdown-picker" alt="">
+            <img [src]="iconUrl('dropdown-icon')" class="dropdown-picker" alt="">
           </div>
           <select
             id="participants-select"
@@ -113,10 +131,10 @@
   </div>
   <section id="guide" class="guide-wrap container">
     <div class="guide__images">
-      <img src="/images/content/guide/snowMountain.jpg" alt="">
+      <img [src]="contentImageUrl('snowMountain', guideFolder)" alt="">
       <div class="layer-top">
-        <img src="/images/content/play-icon.svg" alt="" class="play-btn" id="play-btn">
-        <img src="/images/content/guide/houseOnMountain.jpg" alt="">
+        <img [src]="contentIconUrl('play-icon')" alt="" class="play-btn" id="play-btn">
+        <img [src]="contentImageUrl('houseOnMountain', guideFolder)" alt="">
       </div>
     </div>
     <div class="description">
@@ -152,7 +170,7 @@
         <ul>
           @for (advantage of advantages; track advantage.id) {
             <li class="li-container">
-              <img [src]='advantage.img_url' alt="">
+              <img [src]="contentIconUrl(advantage.imageName, programmFolder)" alt="">
               <div>
                 <h4>{{ advantage.title }}</h4>
                 <p>{{ advantage.description }}</p>
@@ -167,10 +185,10 @@
         </a>
       </div>
       <div class="programm__images">
-        <img src="/images/content/programm/cofeeWaterfall.jpg" class="left-diagonal-img">
-        <img src="/images/content/programm/hills.jpg" class="right-diagonal-img">
-        <img src="/images/content/programm/snowmobile.jpg" class="right-diagonal-img">
-        <img src="/images/content/programm/riverFork.jpg" class="left-diagonal-img">
+        <img [src]="contentImageUrl('cofeeWaterfall', programmFolder)" class="left-diagonal-img">
+        <img [src]="contentImageUrl('hills', programmFolder)" class="right-diagonal-img">
+        <img [src]="contentImageUrl('snowmobile', programmFolder)" class="right-diagonal-img">
+        <img [src]="contentImageUrl('riverFork', programmFolder)" class="left-diagonal-img">
       </div>
     </div>
   </section>

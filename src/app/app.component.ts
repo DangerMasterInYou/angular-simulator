@@ -13,35 +13,48 @@ import {
   HostListener,
   ViewChild,
 } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
 import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
+import { timer, map, Observable } from 'rxjs';
 import { Locations, Participants } from '../services/enums/GuideProgramm';
 import { IAdvantages } from '../services/interfaces/IAdvantages';
 
+export type ContentFolder = 'guide' | 'programm';
 
 @Component({
   selector: 'app-root',
   imports: [
     ReactiveFormsModule,
     NgxMaskDirective,
+    AsyncPipe,
   ],
   providers: [
     provideNgxMask(),
   ],
   templateUrl: './app.component.html',
-  changeDetection: ChangeDetectionStrategy.Default,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.component.scss',
 })
 export class AppComponent {
   @ViewChild('participantsField')
-  private participantsField!: ElementRef<HTMLElement>;
-  private locationTouched = false;
-  private participantsTouched = false;
+  private _participantsField!: ElementRef<HTMLElement>;
 
-  participantsOpen = false;
-
-
+  readonly iconBaseUrl: string = '/images/';
+  readonly contentBaseUrl: string = '/images/content/';
+  readonly guideFolder: ContentFolder = 'guide';
+  readonly programmFolder: ContentFolder = 'programm';
+  private _locationTouched: boolean = false;
+  private _participantsTouched: boolean = false;
+  private _isClicker: boolean = true;
+  participantsOpen: boolean = false;
   companyName: string = 'РумТибет';
-  preContentImgUrl: string = '/images/content/programm';
+  clickerValue: number = 0;
+  currentDateTime$: Observable<string> = timer(0, 1000).pipe(
+    map(() => {
+      const currentTme: Date = new Date();
+      return currentTme.toLocaleString();
+    })
+  );
   locations: Locations[] = [...Object.values(Locations)];
   selectedLocation: Locations | null = null;
   selectedParticipants: Participants[] = [];
@@ -49,81 +62,54 @@ export class AppComponent {
   advantages: IAdvantages[] = [
     {
       id: 0,
-      img_url: this.preContentImgUrl + '/guideMan-icon.svg',
+      imageName: 'guideMan-icon',
       title: 'Опытный гид',
       description:
         'Для современного мира базовый вектор развития предполагает независимые способы реализации соответствующих условий активизации.',
     },
     {
       id: 1,
-      img_url: this.preContentImgUrl + '/shield-icon.svg',
+      imageName: 'shield-icon',
       title: 'Безопасный поход',
       description:
         'Для современного мира базовый вектор развития предполагает независимые способы реализации соответствующих условий активизации.',
     },
     {
       id: 2,
-      img_url: this.preContentImgUrl + '/priceTag-icon.svg',
+      imageName: 'priceTag-icon',
       title: 'Лояльные цены',
       description:
         'Для современного мира базовый вектор развития предполагает независимые способы реализации соответствующих условий активизации.',
     },
   ];
-  searchForm = new FormGroup({
+  searchForm: FormGroup<{ date: FormControl<string | null> }> = new FormGroup({
     date: new FormControl<string | null>(null, [
       Validators.required,
       validDateValidator,
     ]),
   });
 
-  onLocationChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    this.selectedLocation = value ? (value as Locations) : null;
-  }
-
-  toggleParticipants(): void {
-    this.participantsOpen = !this.participantsOpen;
-  }
-
-  markLocationTouched(): void {
-    this.locationTouched = true;
-  }
-
-  onParticipantsChange(event: Event): void {
-    const select = event.target as HTMLSelectElement;
-    this.selectedParticipants = Array.from(select.selectedOptions).map(
-      (option) => option.value as Participants,
-    );
-  }
-
-  onParticipantsBlur(): void {
-    this.participantsOpen = false;
-    this.participantsTouched = true;
-  }
-
-  get participantsLabel(): string {
-    return this.selectedParticipants.join(', ');
-  }
-
-
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     if (!this.participantsOpen) return;
-    const field = this.participantsField?.nativeElement;
+    const field: HTMLElement | undefined = this._participantsField?.nativeElement;
+
     if (field && !field.contains(event.target as Node)) {
       this.participantsOpen = false;
-      this.participantsTouched = true;
+      this._participantsTouched = true;
     }
   }
 
-
-
   private get isLocationEmpty(): boolean {
-    const v = this.selectedLocation as unknown;
+    const v: unknown = this.selectedLocation;
     if (v == null) return true;
     if (Array.isArray(v)) return v.length === 0;
     if (typeof v === 'string') return v.trim() === '';
     return false;
+  }
+
+  get participantsLabel(): string {
+    return this.selectedParticipants.join(', ');
   }
 
   get isFormValid(): boolean {
@@ -136,26 +122,68 @@ export class AppComponent {
   }
 
   get isDateInvalid(): boolean {
-    const c = this.searchForm.controls.date;
+    const c: FormControl<string | null> = this.searchForm.controls.date;
     return c.invalid && (c.dirty || c.touched);
   }
 
   get isLocationInvalid(): boolean {
-    return this.isLocationEmpty && this.locationTouched;
+    return this.isLocationEmpty && this._locationTouched;
   }
 
   get isParticipantsInvalid(): boolean {
     return (
       (!Array.isArray(this.selectedParticipants) ||
         this.selectedParticipants.length === 0) &&
-      this.participantsTouched
+      this._participantsTouched
     );
   }
 
-  onSubmit() {
+  get clickerDateBtnContent(): string {
+    return this._isClicker ? 'дату' : 'кликер';
+  }
+
+  iconUrl(name: string): string {
+    return `${this.iconBaseUrl}${name}.svg`;
+  }
+
+  contentIconUrl(name: string, subfolder: string = ''): string {
+    const prefix: string = subfolder ? `${subfolder}/` : '';
+    return `${this.contentBaseUrl}${prefix}${name}.svg`;
+  }
+
+  contentImageUrl(name: string, subfolder: ContentFolder): string {
+    return `${this.contentBaseUrl}${subfolder}/${name}.jpg`;
+  }
+
+  onLocationChange(event: Event): void {
+    const value: string = (event.target as HTMLSelectElement).value;
+    this.selectedLocation = value ? (value as Locations) : null;
+  }
+
+  toggleParticipants(): void {
+    this.participantsOpen = !this.participantsOpen;
+  }
+
+  markLocationTouched(): void {
+    this._locationTouched = true;
+  }
+
+  onParticipantsChange(event: Event): void {
+    const select: HTMLSelectElement = event.target as HTMLSelectElement;
+    this.selectedParticipants = Array.from(select.selectedOptions).map(
+      (option: HTMLOptionElement): Participants => option.value as Participants,
+    );
+  }
+
+  onParticipantsBlur(): void {
+    this.participantsOpen = false;
+    this._participantsTouched = true;
+  }
+
+  onSubmit(): void {
     if (!this.isFormValid) return;
 
-    const payload = {
+    const payload: SearchFormPayload = {
       date: this.searchForm.controls.date.value,
       location: this.selectedLocation,
       participants: this.selectedParticipants,
@@ -163,6 +191,24 @@ export class AppComponent {
 
     console.log(payload);
   }
+
+  adjustClickerValue(isIncrement: boolean): void {
+    if (isIncrement) {
+      this.clickerValue++;
+    } else if (this.clickerValue > 0) {
+      this.clickerValue--;
+    }
+  }
+
+  toggleClickerDateContent(): void {
+    this._isClicker = !this._isClicker;
+  }
+}
+
+export interface SearchFormPayload {
+  date: string | null;
+  location: Locations | null;
+  participants: Participants[];
 }
 
 export function validDateValidator(control: AbstractControl): ValidationErrors | null {
@@ -170,12 +216,13 @@ export function validDateValidator(control: AbstractControl): ValidationErrors |
   if (!value) return null;
   if (value.length !== 10) return { invalidDate: true };
 
-  const [d, m, y] = value.split('.').map(Number);
-  const date = new Date(y, m - 1, d);
-  const isValid =
+  const [d, m, y]: number[] = value.split('.').map(Number);
+  const date: Date = new Date(y, m - 1, d);
+  const isValid: boolean =
     date.getFullYear() === y &&
     date.getMonth() === m - 1 &&
     date.getDate() === d;
 
   return isValid ? null : { invalidDate: true };
+
 }
