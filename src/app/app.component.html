@@ -34,20 +34,20 @@
         <div class="header__inner-btns-wrapper">
           <button type="button" class="btn" id="consult-btn">Консультация</button>
           <div class="clicker-date-wrapper">
-            <div class="clicker-date__content">
+            <div class="clicker-date__content" id="clicker-date-container">
               @if (!isClicker){
-                <div class="clicker-container">
-                  <button (click)="adjustClickerValue(true)" class="clicker__content">+</button>
-                  <span class="clicker__content">{{ clickerValue }}</span>
-                  <button (click)="adjustClickerValue(false)" class="clicker__content">-</button>
+                <div class="clicker-container" id="clicker-container">
+                  <button (click)="adjustClickerValue(true)" class="clicker__content" id="clicker-btn__increment">+</button>
+                  <span class="clicker__content" id="clicker-value">{{ clickerValue }}</span>
+                  <button (click)="adjustClickerValue(false)" class="clicker__content" id="clicker-btn__decrement">-</button>
                 </div>
               } @else {
-                <div class="date-container">
-                  <span class="date__content">{{ currentDateTime$ | async }}</span>
+                <div class="date-container" id="date-container">
+                  <span class="date__content" id="current-date-value">{{ currentDateTime$ | async }}</span>
                 </div>
               }
             </div>
-            <button (click)="toggleClickerDateContent()" type="button" class="btn" id="clicker-date-btn">Показать {{ isClicker ? 'дату' : 'кликер' }}</button>
+            <button (click)="toggleClickerDateContent()" type="button" class="btn" id="clicker-date-toggle-btn">Показать {{ isClicker ? 'дату' : 'кликер' }}</button>
           </div>
         </div>
       </div>
@@ -62,6 +62,7 @@
         [formGroup]="searchForm"
         (ngSubmit)="onSubmit()"
         class="search-programm-form"
+        id="search-programm-form"
         autocomplete="off"
         novalidate
       >

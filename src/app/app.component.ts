@@ -16,10 +16,12 @@ import {
 import { AsyncPipe } from '@angular/common';
 import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
 import { timer, map, Observable } from 'rxjs';
-import { Locations, Participants } from '../services/enums/GuideProgramm';
+import { Locations, Participants, DateFormats } from '../services/enums/GuideProgramm';
 import { IAdvantages } from '../services/interfaces/IAdvantages';
 
 export type ContentFolder = 'guide' | 'programm';
+const DATE_LENGTH: number = 10;
+const MONTH_SHIFT: number = 1;
 
 @Component({
   selector: 'app-root',
@@ -177,18 +179,30 @@ export interface SearchFormPayload {
   participants: Participants[];
 }
 
-export function validDateValidator(control: AbstractControl): ValidationErrors | null {
+export function validDateValidator(control: AbstractControl, dateFormat: DateFormats = DateFormats.DDMMYYYY): ValidationErrors | null {
   const value: string | null = control.value;
   if (!value) return null;
-  if (value.length !== 10) return { invalidDate: true };
+  if (value.length !== DATE_LENGTH) return { invalidDate: true };
+  let d: number, m: number, y: number;
 
-  const [d, m, y]: number[] = value.split('.').map(Number);
-  const date: Date = new Date(y, m - 1, d);
+  switch (dateFormat) {
+    case DateFormats.DDMMYYYY:
+      [d, m, y] = value.split('.').map(Number);
+      break;
+    case DateFormats.YYYYMMDD:
+      [y, m, d] = value.split('.').map(Number);
+      break;
+    case DateFormats.MMDDYYYY:
+      [m, d, y] = value.split('.').map(Number);
+      break;
+    default:
+      return null;
+  }
+
+  const date = new Date(y, m-MONTH_SHIFT, d);
   const isValid: boolean =
-    date.getFullYear() === y &&
-    date.getMonth() === m - 1 &&
-    date.getDate() === d;
-
+        date.getFullYear() === y &&
+        date.getMonth() === m - 1 &&
+        date.getDate() === d;
   return isValid ? null : { invalidDate: true };
-
 }

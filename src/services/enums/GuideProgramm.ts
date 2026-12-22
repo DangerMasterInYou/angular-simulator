@@ -9,3 +9,9 @@ export enum Participants {
   ROMA = 'ROMA',
   HABIB = 'HABIB',
 }
+
+export enum DateFormats {
+  DDMMYYYY = 'DDMMYYYY',
+  YYYYMMDD = 'YYYYMMDD',
+  MMDDYYYY = 'MMDDYYYY',
+}
