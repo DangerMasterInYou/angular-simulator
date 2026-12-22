@@ -43,9 +43,9 @@ export class AppComponent {
   readonly contentBaseUrl: string = '/images/content/';
   readonly guideFolder: ContentFolder = 'guide';
   readonly programmFolder: ContentFolder = 'programm';
-  private _locationTouched: boolean = false;
-  private _participantsTouched: boolean = false;
-  private _isClicker: boolean = true;
+  locationTouched: boolean = false;
+  participantsTouched: boolean = false;
+  isClicker: boolean = true;
   participantsOpen: boolean = false;
   companyName: string = 'РумТибет';
   clickerValue: number = 0;
@@ -96,50 +96,16 @@ export class AppComponent {
 
     if (field && !field.contains(event.target as Node)) {
       this.participantsOpen = false;
-      this._participantsTouched = true;
+      this.participantsTouched = true;
     }
-  }
-
-  private get isLocationEmpty(): boolean {
-    const v: unknown = this.selectedLocation;
-    if (v == null) return true;
-    if (Array.isArray(v)) return v.length === 0;
-    if (typeof v === 'string') return v.trim() === '';
-    return false;
-  }
-
-  get participantsLabel(): string {
-    return this.selectedParticipants.join(', ');
   }
 
   get isFormValid(): boolean {
     return (
       this.searchForm.valid &&
-      !this.isLocationEmpty &&
-      Array.isArray(this.selectedParticipants) &&
+      this.selectedLocation !== null &&
       this.selectedParticipants.length > 0
     );
-  }
-
-  get isDateInvalid(): boolean {
-    const c: FormControl<string | null> = this.searchForm.controls.date;
-    return c.invalid && (c.dirty || c.touched);
-  }
-
-  get isLocationInvalid(): boolean {
-    return this.isLocationEmpty && this._locationTouched;
-  }
-
-  get isParticipantsInvalid(): boolean {
-    return (
-      (!Array.isArray(this.selectedParticipants) ||
-        this.selectedParticipants.length === 0) &&
-      this._participantsTouched
-    );
-  }
-
-  get clickerDateBtnContent(): string {
-    return this._isClicker ? 'дату' : 'кликер';
   }
 
   iconUrl(name: string): string {
@@ -165,7 +131,7 @@ export class AppComponent {
   }
 
   markLocationTouched(): void {
-    this._locationTouched = true;
+    this.locationTouched = true;
   }
 
   onParticipantsChange(event: Event): void {
@@ -177,7 +143,7 @@ export class AppComponent {
 
   onParticipantsBlur(): void {
     this.participantsOpen = false;
-    this._participantsTouched = true;
+    this.participantsTouched = true;
   }
 
   onSubmit(): void {
@@ -201,7 +167,7 @@ export class AppComponent {
   }
 
   toggleClickerDateContent(): void {
-    this._isClicker = !this._isClicker;
+    this.isClicker = !this.isClicker;
   }
 }
 

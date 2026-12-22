@@ -1,4 +1,7 @@
 <main>
+  <div class="page-loader">
+    <img [src]="iconUrl('loading-icon')" alt="Загрузка...">
+  </div>
   <div class="hero-container">
     <header>
       <div class="container header__inner-wrapper">
@@ -32,7 +35,7 @@
           <button type="button" class="btn" id="consult-btn">Консультация</button>
           <div class="clicker-date-wrapper">
             <div class="clicker-date__content">
-              @if (!_isClicker){
+              @if (!isClicker){
                 <div class="clicker-container">
                   <button (click)="adjustClickerValue(true)" class="clicker__content">+</button>
                   <span class="clicker__content">{{ clickerValue }}</span>
@@ -44,7 +47,7 @@
                 </div>
               }
             </div>
-            <button (click)="toggleClickerDateContent()" type="button" class="btn" id="clicker-date-btn">Показать {{ clickerDateBtnContent }}</button>
+            <button (click)="toggleClickerDateContent()" type="button" class="btn" id="clicker-date-btn">Показать {{ isClicker ? 'дату' : 'кликер' }}</button>
           </div>
         </div>
       </div>
@@ -62,7 +65,7 @@
         autocomplete="off"
         novalidate
       >
-        <div [class.error-text]="isLocationInvalid" class="select-container">
+        <div [class.error-text]="selectedLocation === null && locationTouched" class="select-container">
           <div class="input-container">
             <select
               id="location-select"
@@ -81,7 +84,7 @@
           </div>
           <label for="location-select">выберите локацию</label>
         </div>
-        <div [class.error-text]="isDateInvalid" class="select-container">
+        <div [class.error-text]="searchForm.controls.date.invalid && (searchForm.controls.date.dirty || searchForm.controls.date.touched)" class="select-container">
           <div class="input-container">
             <input
               id="date-input"
@@ -95,7 +98,7 @@
           <label for="date-input">укажите дату</label>
         </div>
         <div
-          [class.error-text]="isParticipantsInvalid"
+          [class.error-text]="selectedParticipants.length === 0 && participantsTouched"
           [class.open]="participantsOpen"
           class="select-container"
           #participantsField
@@ -104,7 +107,7 @@
             <span
               class="overlay-placeholder"
               [class.placeholder]="selectedParticipants.length === 0"
-            >{{ selectedParticipants.length === 0 ? 'Участники' : participantsLabel }}</span>
+            >{{ selectedParticipants.length === 0 ? 'Участники' : selectedParticipants.join(', ') }}</span>
             <img [src]="iconUrl('dropdown-icon')" class="dropdown-picker" alt="">
           </div>
           <select
@@ -127,6 +130,9 @@
           Найти программу
         </button>
       </form>
+      <div class="input-container">
+        <input type="text" class="live-input" [value]="searchForm.controls.date.value" placeholder="Дублированное значение даты" readonly disabled>
+      </div>
     </section>
   </div>
   <section id="guide" class="guide-wrap container">
