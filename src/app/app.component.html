@@ -1,9 +1,12 @@
 <main>
+  <div class="page-loader">
+    <img [src]="iconUrl('loading-icon')" alt="Загрузка...">
+  </div>
   <div class="hero-container">
     <header>
       <div class="container header__inner-wrapper">
         <div class="logo">
-          <img src="/images/logo-icon.svg">
+          <img [src]="iconUrl('logo-icon')">
           <p>{{ companyName }}</p>
         </div>
         <nav class="nav">
@@ -28,44 +31,117 @@
             </li>
           </ul>
         </nav>
-        <button type="button" class="btn" id="consult-btn">Консультация</button>
+        <div class="header__inner-btns-wrapper">
+          <button type="button" class="btn" id="consult-btn">Консультация</button>
+          <div class="clicker-date-wrapper">
+            <div class="clicker-date__content" id="clicker-date-container">
+              @if (!isClicker){
+                <div class="clicker-container" id="clicker-container">
+                  <button (click)="adjustClickerValue(true)" class="clicker__content" id="clicker-btn__increment">+</button>
+                  <span class="clicker__content" id="clicker-value">{{ clickerValue }}</span>
+                  <button (click)="adjustClickerValue(false)" class="clicker__content" id="clicker-btn__decrement">-</button>
+                </div>
+              } @else {
+                <div class="date-container" id="date-container">
+                  <span class="date__content" id="current-date-value">{{ currentDateTime$ | async }}</span>
+                </div>
+              }
+            </div>
+            <button (click)="toggleClickerDateContent()" type="button" class="btn" id="clicker-date-toggle-btn">Показать {{ isClicker ? 'дату' : 'кликер' }}</button>
+          </div>
+        </div>
       </div>
     </header>
     <section id="search-programm" class="container">
-      <h1>Насладись прогулкой в горах<br>
-          с командой единомышленников</h1>
-      <form action="" method="post" class="search-programm-form">
-        <div>
+      <h1>
+        Насладись прогулкой в горах
+        <br>
+        с командой единомышленников
+      </h1>
+      <form
+        [formGroup]="searchForm"
+        (ngSubmit)="onSubmit()"
+        class="search-programm-form"
+        id="search-programm-form"
+        autocomplete="off"
+        novalidate
+      >
+        <div [class.error-text]="selectedLocation === null && locationTouched" class="select-container">
           <div class="input-container">
-            <input type="text" placeholder="Локация для тура" name="location" id="location-input">
-            <img src="/images/dropdown-icon.svg" alt="" id="location-dropdown-picker">
+            <select
+              id="location-select"
+              [class.placeholder]="selectedLocation === null"
+              (change)="onLocationChange($event)"
+              (blur)="markLocationTouched()"
+            >
+              <option value="" [selected]="selectedLocation === null" disabled>Локация</option>
+              @for (location of locations; track location) {
+                <option [value]="location" [selected]="selectedLocation === location">
+                  {{ location }}
+                </option>
+              }
+            </select>
+            <img [src]="iconUrl('dropdown-icon')" class="dropdown-picker" alt="">
           </div>
-          <label for="location-input">выберите из списка</label>
+          <label for="location-select">выберите локацию</label>
         </div>
-        <div>
+        <div [class.error-text]="searchForm.controls.date.invalid && (searchForm.controls.date.dirty || searchForm.controls.date.touched)" class="select-container">
           <div class="input-container">
-            <input type="text" placeholder="Дата похода" name="date" id="date-input">
-            <img src="/images/calendar-icon.svg" alt="" id="date-calendar-picker">
+            <input
+              id="date-input"
+              [formControl]="searchForm.controls.date"
+              mask="00.00.0000"
+              [dropSpecialCharacters]="false"
+              placeholder="Дата похода"
+            >
+            <img [src]="iconUrl('calendar-icon')" class="dropdown-picker" alt="Календарь">
           </div>
           <label for="date-input">укажите дату</label>
         </div>
-        <div>
-          <div class="input-container">
-            <input type="text" placeholder="Участники" name="participants" id="participants-input">
-            <img src="/images/dropdown-icon.svg" alt="" id="participants-dropdown-picker">
+        <div
+          [class.error-text]="selectedParticipants.length === 0 && participantsTouched"
+          [class.open]="participantsOpen"
+          class="select-container"
+          #participantsField
+        >
+          <div class="input-container" (click)="toggleParticipants()">
+            <span
+              class="overlay-placeholder"
+              [class.placeholder]="selectedParticipants.length === 0"
+            >{{ selectedParticipants.length === 0 ? 'Участники' : selectedParticipants.join(', ') }}</span>
+            <img [src]="iconUrl('dropdown-icon')" class="dropdown-picker" alt="">
           </div>
-          <label for="participants-input">выберите из списка</label>
+          <select
+            id="participants-select"
+            multiple
+            [size]="participants.length"
+            class="dropdown-select"
+            (change)="onParticipantsChange($event)"
+            (blur)="onParticipantsBlur()"
+          >
+            @for (participant of participants; track participant) {
+              <option [value]="participant" [selected]="selectedParticipants.includes(participant)">
+                {{ participant }}
+              </option>
+            }
+          </select>
+          <label for="participants-select">выберите участников</label>
         </div>
-        <button type="submit" id="search-programm-btn">Найти программу</button>
+        <button type="submit" id="search-programm-btn" [disabled]="!isFormValid">
+          Найти программу
+        </button>
       </form>
+      <div class="input-container">
+        <input type="text" class="live-input" [value]="searchForm.controls.date.value" placeholder="Дублированное значение даты" readonly disabled>
+      </div>
     </section>
   </div>
-  <section id="guide" class="container">
+  <section id="guide" class="guide-wrap container">
     <div class="guide__images">
-      <img src="/images/content/guide/snowMountain.jpg" alt="">
+      <img [src]="contentImageUrl('snowMountain', guideFolder)" alt="">
       <div class="layer-top">
-        <img src="/images/content/play-icon.svg" alt="" class="play-btn" id="play-btn">
-        <img src="/images/content/guide/houseOnMountain.jpg" alt="">
+        <img [src]="contentIconUrl('play-icon')" alt="" class="play-btn" id="play-btn">
+        <img [src]="contentImageUrl('houseOnMountain', guideFolder)" alt="">
       </div>
     </div>
     <div class="description">
@@ -86,6 +162,41 @@
       </a>
     </div>
   </section>
+  <section id="programm" class="container-filled">
+    <div class="programm-wrap container">
+      <div class="description">
+        <div class="subtitle">
+          <h3>наше предложение</h3>
+          <h2>Лучшие программы для тебя</h2>
+        </div>
+        <p>
+          Его корни уходят в один фрагмент классической латыни 45
+          года н.э., то есть более двух тысячелетий назад. Ричард МакКлинток,
+          профессор латыни из колледжа.
+        </p>
+        <ul>
+          @for (advantage of advantages; track advantage.id) {
+            <li class="li-container">
+              <img [src]="contentIconUrl(advantage.imageName, programmFolder)" alt="">
+              <div>
+                <h4>{{ advantage.title }}</h4>
+                <p>{{ advantage.description }}</p>
+              </div>
+            </li>
+          } @empty {
+            <p>Пусто</p>
+          }
+        </ul>
+        <a href="#price" id="content-link">
+          <button class="content-btn" id="content-btn">Программа тура</button>
+        </a>
+      </div>
+      <div class="programm__images">
+        <img [src]="contentImageUrl('cofeeWaterfall', programmFolder)" class="left-diagonal-img">
+        <img [src]="contentImageUrl('hills', programmFolder)" class="right-diagonal-img">
+        <img [src]="contentImageUrl('snowmobile', programmFolder)" class="right-diagonal-img">
+        <img [src]="contentImageUrl('riverFork', programmFolder)" class="left-diagonal-img">
+      </div>
+    </div>
+  </section>
 </main>
-
-// ref file
